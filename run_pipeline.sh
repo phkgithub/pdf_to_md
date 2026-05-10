@@ -47,9 +47,10 @@ fi
 # --- 경로 계산 ---
 DIR=$(dirname "$PDF")
 STEM=$(basename "$PDF" .pdf)
-MD="$DIR/$STEM.md"
-KOMD="$DIR/$STEM.ko.md"
-XLSX="$DIR/$STEM.spec.xlsx"
+OUTDIR="$DIR/$STEM"
+MD="$OUTDIR/$STEM.md"
+KOMD="$OUTDIR/$STEM.ko.md"
+XLSX="$OUTDIR/$STEM.spec.xlsx"
 
 SCRIPTS=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/scripts
 
