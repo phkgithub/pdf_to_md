@@ -241,21 +241,38 @@ def convert_text_rich(src: Path, paths: OutputPaths) -> None:
     paths.md_file.write_text(md_text, encoding="utf-8")
 
 
+_MONO_KEYWORDS = ("courier", "consol", "monaco", "menlo", "mono", "sourcecode",
+                   "inconsolata", "fira", "jetbrains", "hack", "iosevka", "dejavu sans mono")
+
+
+def _is_monospace(font_name: str) -> bool:
+    lower = font_name.lower()
+    return any(kw in lower for kw in _MONO_KEYWORDS)
+
+
 def _extract_block_text(block: dict) -> str:
-    """PyMuPDF 텍스트 블록에서 텍스트 추출."""
+    """PyMuPDF 텍스트 블록에서 텍스트 추출. 모노스페이스 폰트를 코드로 감싼다."""
     lines: list[str] = []
+
     for line in block.get("lines", []):
-        spans_text = []
+        spans_text: list[str] = []
         for span in line.get("spans", []):
             text = span.get("text", "").strip()
-            if text:
-                flags = span.get("flags", 0)
-                is_bold = bool(flags & 2 ** 4)
-                if is_bold and text:
-                    text = f"**{text}**"
-                spans_text.append(text)
+            if not text:
+                continue
+            font = span.get("font", "")
+            flags = span.get("flags", 0)
+            is_bold = bool(flags & 2 ** 4)
+
+            if _is_monospace(font):
+                text = f"`{text}`"
+            elif is_bold:
+                text = f"**{text}**"
+            spans_text.append(text)
+
         if spans_text:
             lines.append(" ".join(spans_text))
+
     return "\n\n".join(lines)
 
 
