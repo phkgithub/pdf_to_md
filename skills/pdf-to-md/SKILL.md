@@ -5,17 +5,35 @@ description: Convert PDF files to Markdown and optionally translate to Korean. U
 
 # PDF to Markdown Converter
 
-Runs the pdf_to_md project pipeline to convert PDF files into Markdown, translate to Korean, and optionally extract specs or build a search index.
+Converts PDF files into Markdown, translates to Korean, and optionally extracts specs or builds a search index.
 
-## Prerequisites
+## Setup (first time only)
 
-The venv must be activated before running any commands:
+All scripts are bundled in this skill directory. On first use on a new machine:
 
 ```bash
-source ~/venvs/ds_rag/bin/activate
+SKILL_DIR="$(dirname "$(realpath "$0")")"   # or: the directory containing this SKILL.md
+bash "$SKILL_DIR/setup.sh"
 ```
 
-The project root is `/Users/logic.park/work/pdf_to_md`. All commands run from there.
+This creates `~/venvs/ds_rag/`, installs dependencies, and prepares `config/.env`. After setup, edit `config/.env` to add your API key.
+
+If setup has already been done, skip to running commands.
+
+## How to find the skill directory
+
+The scripts live alongside this SKILL.md. Determine the path dynamically:
+
+```bash
+SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+```
+
+When running Python scripts, always `cd` to the skill directory first so relative imports (`_common.py`) and config paths work:
+
+```bash
+cd "$SKILL_DIR"
+source ~/venvs/ds_rag/bin/activate
+```
 
 ## Quick Reference
 
@@ -30,7 +48,7 @@ The project root is `/Users/logic.park/work/pdf_to_md`. All commands run from th
 ### 1. Convert PDF to Markdown
 
 ```bash
-cd /Users/logic.park/work/pdf_to_md
+cd "$SKILL_DIR"
 source ~/venvs/ds_rag/bin/activate
 python 01_convert.py <input.pdf> [--mode <mode>]
 ```
@@ -60,21 +78,33 @@ Options: `--output <path>`, `--max-chars 3000`, `--workers 8`
 bash run_pipeline.sh <input.pdf> [--mode pages|text|ocr] [--skip-index]
 ```
 
-Runs all 4 steps: convert → translate → extract spec (.xlsx) → build vector index.
+Runs all 4 steps: convert -> translate -> extract spec (.xlsx) -> build vector index.
 
 ## Examples
 
 User says: "이 PDF 마크다운으로 변환해"
-→ Run `python 01_convert.py <file>`
+```bash
+cd "$SKILL_DIR" && source ~/venvs/ds_rag/bin/activate
+python 01_convert.py <file>
+```
 
 User says: "이 PDF 번역까지 해줘"
-→ Run `python 01_convert.py <file>` then `python 02_translate.py <stem>/<stem>.md`
+```bash
+cd "$SKILL_DIR" && source ~/venvs/ds_rag/bin/activate
+python 01_convert.py <file>
+python 02_translate.py <stem>/<stem>.md
+```
 
 User says: "datasheet 전체 파이프라인 돌려"
-→ Run `bash run_pipeline.sh <file>`
+```bash
+cd "$SKILL_DIR" && source ~/venvs/ds_rag/bin/activate
+bash run_pipeline.sh <file>
+```
 
 User says: "텍스트 위주 문서야"
-→ Run `python 01_convert.py <file> --mode text`
+```bash
+python 01_convert.py <file> --mode text
+```
 
 ## Notes
 

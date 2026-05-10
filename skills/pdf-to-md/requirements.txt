@@ -1,0 +1,35 @@
+# =============================================================================
+# Datasheet RAG 워크플로 의존성
+# Python 3.10+ 권장
+# =============================================================================
+
+# --- 문서 변환 ---
+markitdown[all]>=0.0.1
+markitdown-ocr
+pdf2image
+pillow
+
+# --- LLM API 클라이언트 ---
+openai>=1.40.0          # GLM (OpenAI 호환) + Ollama 모두 지원
+
+# --- RAG 프레임워크 ---
+llama-index>=0.11.0
+llama-index-embeddings-huggingface
+llama-index-llms-openai-like
+llama-index-vector-stores-chroma
+chromadb>=0.5.0
+
+# --- 임베딩 모델 로딩 ---
+sentence-transformers>=3.0.0
+transformers>=4.51.0
+torch>=2.2.0            # CPU 버전. GPU 사용 시 별도 설치 필요
+
+# --- 데이터 처리 ---
+pandas
+openpyxl                # .xlsx 작성 (확장 단계용)
+
+# --- 환경변수 관리 ---
+python-dotenv
+
+# --- 진행률 표시 ---
+tqdm
