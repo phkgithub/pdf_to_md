@@ -26,7 +26,7 @@ import argparse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from _common import get_openai_client, get_llm_config, print_provider_banner
+from _common import get_anthropic_client, get_llm_config, print_provider_banner
 
 
 EXTRACTION_PROMPT = """당신은 ASIC datasheet에서 구조화된 정보를 추출하는 전문가입니다.
@@ -137,19 +137,17 @@ def clean_json_response(raw: str) -> str:
 def extract_chunk(client, model: str, chunk: str, use_json_mode: bool = True) -> dict:
     """청크 1개에서 스펙 추출. 실패 시 빈 결과 반환."""
     try:
-        kwargs = {
-            "model": model,
-            "messages": [
-                {"role": "user", "content": EXTRACTION_PROMPT.format(text=chunk)}
-            ],
-            "temperature": 0.0,
-        }
-        # GLM은 response_format JSON 모드 지원 (Ollama는 모델별 상이)
+        prompt = EXTRACTION_PROMPT.format(text=chunk)
         if use_json_mode:
-            kwargs["response_format"] = {"type": "json_object"}
+            prompt += "\n\n반드시 JSON 형식으로만 출력하라."
 
-        resp = client.chat.completions.create(**kwargs)
-        raw = resp.choices[0].message.content
+        resp = client.messages.create(
+            model=model,
+            max_tokens=4096,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.0,
+        )
+        raw = resp.content[0].text
         return json.loads(clean_json_response(raw))
     except json.JSONDecodeError as e:
         print(f"      ⚠️ JSON 파싱 실패: {e}")
@@ -257,7 +255,7 @@ def main():
     chunks = split_for_extraction(text, max_chars=args.max_chars)
     print(f"📊 분할: {len(chunks)} 청크\n")
 
-    client = get_openai_client()
+    client = get_anthropic_client()
     _, _, text_model, _ = get_llm_config()
 
     results = []

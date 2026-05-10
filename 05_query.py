@@ -19,20 +19,19 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from _common import (
-    get_openai_client, get_llm_config,
+    get_anthropic_client, get_llm_config,
     get_embedding_model_name, get_index_dir,
     print_provider_banner,
 )
 
 
-SYSTEM_PROMPT = """당신은 ASIC 설계 전문가 어시스턴트입니다.
-주어진 datasheet 발췌문(컨텍스트)만을 근거로 답변하세요.
+SYSTEM_PROMPT = """당신은 문서 분석 전문가 어시스턴트입니다.
+주어진 문서 발췌문(컨텍스트)만을 근거로 답변하세요.
 
 답변 규칙:
-- 컨텍스트에 없는 내용은 "datasheet에 명시되지 않음"이라고 답하기
-- 신호명, 핀명, 레지스터명, 수치는 원문 표기 그대로 유지
-- 단위(ns, MHz, V 등) 누락 금지
-- RTL 구현 관련 질문이면 Verilog 파라미터 또는 의사코드로 정리
+- 컨텍스트에 없는 내용은 "문서에 명시되지 않음"이라고 답하기
+- 전문 용어, 식별자, 수치는 원문 표기 그대로 유지
+- 단위 누락 금지
 - 답변 마지막에 사용한 근거 청크의 핵심 문장 1~2개를 인용 형태로 표시
 """
 
@@ -43,7 +42,7 @@ def setup_llamaindex():
     """전역 설정 — 임베딩 + LLM."""
     from llama_index.core import Settings
     from llama_index.embeddings.huggingface import HuggingFaceEmbedding
-    from llama_index.llms.openai_like import OpenAILike
+    from llama_index.llms.anthropic import Anthropic
 
     api_key, base_url, text_model, _ = get_llm_config()
 
@@ -54,11 +53,10 @@ def setup_llamaindex():
         embed_batch_size=8,
         trust_remote_code=True,
     )
-    Settings.llm = OpenAILike(
+    Settings.llm = Anthropic(
         model=text_model,
-        api_base=base_url,
         api_key=api_key,
-        is_chat_model=True,
+        base_url=base_url,
         temperature=0.1,
         max_tokens=2000,
     )

@@ -1,6 +1,7 @@
 """
 공통 헬퍼 모듈
 - LLM_PROVIDER 환경변수로 GLM/Ollama 동적 전환
+- Anthropic SDK 기반 (Coding Plan 호환)
 - 모든 스크립트가 import 해서 사용
 """
 from __future__ import annotations
@@ -23,7 +24,6 @@ else:
 def get_llm_config() -> Tuple[str, str, str, str]:
     """
     현재 LLM_PROVIDER 설정에 맞는 (api_key, base_url, text_model, vision_model) 반환.
-    duel mode 핵심 — 모든 스크립트가 이 함수만 호출하면 자동 전환됨.
     """
     provider = os.getenv("LLM_PROVIDER", "glm").lower()
 
@@ -37,13 +37,12 @@ def get_llm_config() -> Tuple[str, str, str, str]:
             )
         return (
             api_key,
-            os.getenv("ZAI_BASE_URL", "https://api.z.ai/api/paas/v4"),
-            os.getenv("GLM_TEXT_MODEL", "glm-4.6"),
-            os.getenv("GLM_VISION_MODEL", "glm-4.5v"),
+            os.getenv("ZAI_BASE_URL", "https://open.bigmodel.cn/api/anthropic"),
+            os.getenv("GLM_TEXT_MODEL", "glm-5.1"),
+            os.getenv("GLM_VISION_MODEL", "glm-5v-turbo"),
         )
 
     elif provider == "ollama":
-        # Ollama는 OpenAI 호환 엔드포인트 제공. api_key는 더미값
         return (
             "ollama-local",
             os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1"),
@@ -55,8 +54,15 @@ def get_llm_config() -> Tuple[str, str, str, str]:
         raise ValueError(f"알 수 없는 LLM_PROVIDER: {provider} (glm 또는 ollama)")
 
 
+def get_anthropic_client():
+    """Anthropic SDK 클라이언트 (GLM Anthropic 호환 엔드포인트)."""
+    from anthropic import Anthropic
+    api_key, base_url, _, _ = get_llm_config()
+    return Anthropic(api_key=api_key, base_url=base_url)
+
+
 def get_openai_client():
-    """OpenAI SDK 클라이언트 (GLM/Ollama 모두 지원)."""
+    """OpenAI SDK 클라이언트 (markitdown 호환용, Ollama 모드에서 사용)."""
     from openai import OpenAI
     api_key, base_url, _, _ = get_llm_config()
     return OpenAI(api_key=api_key, base_url=base_url)
