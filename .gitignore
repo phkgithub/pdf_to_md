@@ -1,0 +1,30 @@
+# --- 민감 정보 ---
+config/.env
+
+# --- 사용자 데이터 (NDA datasheet 보호) ---
+datasheets/
+!datasheets/.gitkeep
+
+# --- 벡터 인덱스 ---
+*.chromadb/
+.chromadb/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# --- 모델 캐시 ---
+.cache/
+~/.cache/huggingface/
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# --- 로그 ---
+*.log
